@@ -159,7 +159,7 @@ if (localStorage.getItem('warm-diary-theme') === 'dark') document.documentElemen
   .mood:hover .emo{transform:scale(1.15) rotate(-6deg)}
   .mood.on .emo{transform:scale(1.2)}
   .day .m .emo{width:15px;height:15px}
-  #avatar{width:100%;aspect-ratio:16/9;border-radius:16px;background:linear-gradient(180deg,#fff3e4,#fde0c6);position:relative;overflow:hidden;cursor:grab;touch-action:none}
+  #avatar{width:100%;aspect-ratio:16/10;border-radius:16px;background:linear-gradient(180deg,#fff3e4,#fde0c6);position:relative;overflow:hidden;cursor:grab;touch-action:none}
   #avatar:active{cursor:grabbing}
   #avatar canvas{display:block}
   #avatar .avatar-tip{left:14px;right:auto;bottom:auto;top:14px;text-align:left;background:rgba(255,255,255,.55);padding:3px 10px;border-radius:99px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -287,6 +287,12 @@ if (localStorage.getItem('warm-diary-theme') === 'dark') document.documentElemen
   /* ===== 펫 이름 · 말풍선 ===== */
   .av-btns{position:absolute;top:10px;right:10px;z-index:2;display:flex;gap:6px}
   .av-btns .bg-btn{position:static}
+  /* 모바일: 아바타 칸을 세로로 길게 (손가락을 위아래로 움직이면 페이지가 스크롤돼요) */
+  #avatar{touch-action:pan-y}
+  @media(max-width:600px){
+    #avatar{aspect-ratio:1/1.2}
+    #avatar .avatar-tip{left:auto;right:10px;top:52px;white-space:nowrap}
+  }
   .pet-tag{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:12px;font-weight:700;color:#5b4636;white-space:nowrap;
     background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.9);
     border-radius:99px;padding:2px 9px;box-shadow:0 2px 8px rgba(60,40,30,.15);transition:opacity .3s}
@@ -2121,6 +2127,11 @@ async function createAvatar(el, opts = {}){
     const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h); camera.aspect = w / h;
     if (scenery) camera.fov = w / h < 1 ? 54 : 40;   // 뒷배경은 더 넓게 보여줘요
+    else if (!walker){
+      // 세로로 긴 칸: 양옆 펫이 잘리지 않게 / PC의 아바타 칸: 캐릭터 크기는 그대로 두고 위아래 여백만 늘려요
+      const a = w / h, wide = opts.onTap && a > 1 ? Math.max(1, 16 / 9 / a) : 1 / Math.min(1, a);
+      camera.fov = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * wide) * 180 / Math.PI;
+    }
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(fit).observe(el); fit();
